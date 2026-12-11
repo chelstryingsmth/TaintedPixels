@@ -1,0 +1,53 @@
+"""Initial loss and visual quality diagnostics; not a verified paper reproduction."""
+import torch
+
+
+def disruption_loss(delta, support):
+    support = support.to(delta)
+    return (delta.square() * support).sum() / support.sum().clamp_min(1.0)
+
+
+def structural_loss(delta, target, support):
+    support = support.to(delta)
+    return ((delta-target).square()*support).sum()/support.sum().clamp_min(1.0)
+
+
+def visibility_hinge(score, budget, xi=1e-8):
+    budget = torch.as_tensor(budget, dtype=score.dtype, device=score.device)
+    if torch.any(budget <= 0):
+        raise ValueError('Budget must be positive.')
+    return torch.relu(score/(budget+xi)-1.0)
+
+
+def stripe_visibility(image):
+    return ((image[..., :, 1:]-image[..., :, :-1]).abs().mean(),
+            (image[..., 1:, :]-image[..., :-1, :]).abs().mean())
+
+
+def _check_rgb(original, modified):
+    if original.shape != modified.shape or original.ndim != 4 or original.shape[1] != 3:
+        raise ValueError('Expected matching NCHW RGB tensors.')
+
+
+def color_cast_score(original, modified):
+    _check_rgb(original, modified)
+    return (modified.mean(dim=(-2,-1))-original.mean(dim=(-2,-1))).abs().mean()
+
+
+def perceptual_score(original, modified, model):
+    """LPIPS diagnostic; inputs must be RGB floats in [0,1]."""
+    _check_rgb(original, modified)
+    return model(2*original-1, 2*modified-1).mean()
+
+
+def quality_report(original, modified, lpips_model=None):
+    """Report full-reference visual quality measures separately."""
+    _check_rgb(original, modified)
+    mse = (original-modified).square().mean()
+    h, v = stripe_visibility(modified-original)
+    results = {'mse': mse, 'psnr': -10*torch.log10(mse),
+               'horizontal_change': h, 'vertical_change': v,
+               'color_cast': color_cast_score(original, modified)}
+    if lpips_model is not None:
+        results['lpips'] = perceptual_score(original, modified, lpips_model)
+    return results
