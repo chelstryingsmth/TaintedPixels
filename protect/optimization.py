@@ -105,3 +105,29 @@ def optimize_objective(initial, loss_components,
         steps=steps,
         lr=lr
     )
+def refine_parameters(
+    initial,
+    loss_components,
+    epsilon=0.25,
+    steps=120,
+    lr=0.009
+):
+    def projection(parameters):
+        return project_perturbation(
+            parameters, epsilon
+        )
+
+    optimized, history = optimize_objective(
+        initial=initial,
+        loss_components=loss_components,
+        projection=projection,
+        steps=steps,
+        lr=lr
+    )
+
+    if not torch.isfinite(optimized).all():
+        raise RuntimeError(
+            "Optimization produced invalid values."
+        )
+
+    return optimized, history
