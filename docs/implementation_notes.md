@@ -138,3 +138,14 @@ Remaining limitations:
 - Perturbation scaling requires validation.
 - Exact visibility objective requires verification.
 - Full optimization and video export are pending.
+
+## Reproduction Limitations
+
+- Face masks use Haar Cascade detection.
+- Stripe visibility currently uses a simplified diagnostic.
+- Color-cast measurement uses global RGB statistics.
+- Optical flow uses the Farneback method.
+- Content-adaptive visibility budgets require validation.
+- Perturbation scaling requires validation.
+- Full protection optimization remains incomplete.
+- Protection effectiveness has not yet been evaluated.
