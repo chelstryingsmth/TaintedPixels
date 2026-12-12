@@ -52,3 +52,46 @@ def sample_tuning_frames(frames, num_frames=6):
         raise ValueError("Insufficient tuning frames.")
 
     return frames[:num_frames].copy()
+def save_video(frames, output_path, fps):
+
+    """Save normalized RGB frames as an MP4 video."""
+
+    output_path = Path(output_path)
+    output_path.parent.mkdir(
+        parents=True, exist_ok=True
+    )
+
+    if frames.ndim != 4 or frames.shape[-1] != 3:
+        raise ValueError("Expected frames in THWC format.")
+
+    height, width = frames.shape[1:3]
+
+    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+
+    writer = cv2.VideoWriter(
+        str(output_path),
+        fourcc,
+        float(fps),
+        (width, height)
+    )
+
+    if not writer.isOpened():
+        raise RuntimeError("Cannot open video writer.")
+
+    try:
+        for frame in frames:
+
+            frame = np.rint(
+                np.clip(frame, 0, 1) * 255
+            ).astype(np.uint8)
+
+            frame = cv2.cvtColor(
+                frame, cv2.COLOR_RGB2BGR
+            )
+
+            writer.write(frame)
+
+    finally:
+        writer.release()
+
+    return str(output_path)
