@@ -57,3 +57,115 @@ def combined_objective(disruption, structural, visibility,
         + lambda_s * structural
         + lambda_v * visibility
     )
+def blue_chroma(image):
+    """Calculate normalized blue-difference chroma."""
+
+    r = image[:, 0:1]
+    g = image[:, 1:2]
+    b = image[:, 2:3]
+
+    return -0.168736 * r - 0.331264 * g + 0.5 * b
+
+
+def chroma_diagnostics(original, modified):
+    """Measure source-side chromatic differences."""
+
+    _check_rgb(original, modified)
+
+    difference = (
+        blue_chroma(modified) -
+        blue_chroma(original)
+    )
+
+    row_coherence = difference.mean(
+        dim=-1
+    ).abs().mean()
+
+    local_chroma = difference.abs().mean()
+
+    return {
+        "row_coherence": row_coherence,
+        "local_chroma": local_chroma,
+        "mean_chroma_shift": difference.mean().abs()
+    }
+
+
+def video_perceptual_distance(
+    original, modified, model
+):
+    """Calculate average frame-level LPIPS."""
+
+    return perceptual_score(
+        original, modified, model
+    )
+def visibility_budget_report(
+    original,
+    modified,
+    stripe_budget,
+    cast_budget,
+    perceptual_budget,
+    lpips_model
+):
+    diagnostics = chroma_diagnostics(
+        original, modified
+    )
+
+    stripe_score = (
+        diagnostics["row_coherence"]
+        + diagnostics["local_chroma"]
+    )
+
+    cast_score = diagnostics["mean_chroma_shift"]
+
+    perceptual = video_perceptual_distance(
+        original, modified, lpips_model
+    )
+
+    return {
+        "stripe_score": stripe_score,
+        "cast_score": cast_score,
+        "perceptual_score": perceptual,
+
+        "stripe_exceeded": (
+            stripe_score > stripe_budget
+        ),
+
+        "cast_exceeded": (
+            cast_score > cast_budget
+        ),
+
+        "perceptual_exceeded": (
+            perceptual > perceptual_budget
+        )
+    }
+def visibility_loss(
+    original,
+    modified,
+    stripe_budget,
+    cast_budget,
+    perceptual_budget,
+    lpips_model
+):
+    report = visibility_budget_report(
+        original,
+        modified,
+        stripe_budget,
+        cast_budget,
+        perceptual_budget,
+        lpips_model
+    )
+
+    stripe = visibility_hinge(
+        report["stripe_score"], stripe_budget
+    )
+
+    cast = visibility_hinge(
+        report["cast_score"], cast_budget
+    )
+
+    perceptual = visibility_hinge(
+        report["perceptual_score"],
+        perceptual_budget
+    )
+
+    return stripe + cast + perceptual
