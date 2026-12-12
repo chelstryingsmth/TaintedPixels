@@ -149,3 +149,11 @@ Remaining limitations:
 - Perturbation scaling requires validation.
 - Full protection optimization remains incomplete.
 - Protection effectiveness has not yet been evaluated.
+
+## LPIPS Validation
+
+- Model: AlexNet
+- LPIPS version: 0.1
+- Pretrained weights: Successfully loaded
+- Test score: 0.034465
+- Validation: Passed
