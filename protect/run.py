@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 
 import yaml
-
+from protect.pipeline import protect_video
 from protect.video import load_video, save_video
 
 
@@ -36,9 +36,16 @@ def main():
     print("Frames:", frames.shape)
     print("FPS:", fps)
 
-    output_frames = frames.copy()
+    output_frames, protection_report = protect_video(
+    frames, config
+    )
 
-    save_video(output_frames, args.output, fps)
+    save_video(
+    output_frames,
+    args.output,
+    fps,
+    source_path=args.input
+    )
 
     result = {
         "input": args.input,
@@ -48,9 +55,8 @@ def main():
         "processing_time_seconds": round(
             time.perf_counter() - start, 4
         ),
-        "protection_applied": False,
-        "status": "pipeline_test"
     }
+    result.update(protection_report)
 
     report_path = Path(args.output).with_suffix(".json")
 

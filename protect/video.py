@@ -52,6 +52,7 @@ def sample_tuning_frames(frames, num_frames=6):
         raise ValueError("Insufficient tuning frames.")
 
     return frames[:num_frames].copy()
+
 def save_video(frames, output_path, fps,
                source_path=None):
 
