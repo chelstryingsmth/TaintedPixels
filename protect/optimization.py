@@ -49,3 +49,34 @@ def validate_video_quality(original, modified, lpips_model=None):
         name: value.detach().cpu().item()
         for name, value in report.items()
     }
+def optimize_parameters(initial, objective, projection,
+                        steps=120, lr=0.009):
+
+    parameters = initial.detach().clone()
+    parameters.requires_grad_(True)
+
+    optimizer = torch.optim.Adam(
+        [parameters], lr=lr
+    )
+
+    history = []
+
+    for step in range(steps):
+
+        optimizer.zero_grad()
+
+        loss = objective(parameters)
+
+        if not torch.isfinite(loss):
+            raise RuntimeError("Non-finite loss detected.")
+
+        loss.backward()
+
+        optimizer.step()
+
+        with torch.no_grad():
+            parameters.copy_(projection(parameters))
+
+        history.append(loss.detach().item())
+
+    return parameters.detach(), history
