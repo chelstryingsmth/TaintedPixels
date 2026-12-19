@@ -3,7 +3,7 @@ import uuid
 import yaml
 from pathlib import Path
 
-from app.detection_service import _INFERENCE_LOCK
+from detection_service import _INFERENCE_LOCK
 
 PERSON_A_ROOT = Path(__file__).resolve().parent
 

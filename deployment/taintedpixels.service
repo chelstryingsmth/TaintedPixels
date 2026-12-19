@@ -1,0 +1,18 @@
+[Unit]
+Description=TaintedPixels Research Platform
+After=network.target
+
+[Service]
+Type=simple
+User=taintedpixels
+Group=taintedpixels
+WorkingDirectory=/srv/taintedpixels
+Environment="TP_WORK_ROOT=/srv/tp-work"
+Environment="HOME=/var/lib/taintedpixels"
+ExecStart=/srv/taintedpixels/.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8001
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
