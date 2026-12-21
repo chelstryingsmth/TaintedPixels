@@ -2,7 +2,7 @@
 
 An academic engineering reproduction of **Can Tainted Pixels Expose Deepfake Videos?**, integrating a visibility-budgeted facial-video protection pipeline, controlled MuseTalk generation, forensic model evaluation, and a web research platform.
 
-**Project team:** 王清香 (Rachel) and 薛学刚 (Justin)  
+**Project team:** 王清香 and 薛学刚  
 **Course:** Speech Recognition and Synthesis  
 **Last updated:** 21 December 2026
 
@@ -367,9 +367,9 @@ Availability alone is not proof that GPU initialization works. A missing NVIDIA 
 - LipFD requires restricted input format and a separate CUDA environment. Its label semantics and wider validity need additional checking.
 - The public demo is an experimental service, not a production security assessment.
 
-**Rachel (王清香):** protection method, algorithm implementation and integration support; Windows detector audits, FF++ validation, ablation experiments and result analysis.
+**王清香:** protection method, algorithm implementation and integration support; Windows detector audits, FF++ validation, ablation experiments and result analysis.
 
-**Justin (薛学刚):** MuseTalk generation, cloud GPU setup, website and backend integration, Huawei Cloud migration and deployment. Paired evaluation, integration and interpretation were collaborative.
+**薛学刚:** MuseTalk generation, cloud GPU setup, website and backend integration, Huawei Cloud migration and deployment. Paired evaluation, integration and interpretation were collaborative.
 
 ## References and acknowledgements
 
