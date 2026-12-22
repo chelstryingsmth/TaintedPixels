@@ -4,7 +4,7 @@ An academic engineering reproduction of **Can Tainted Pixels Expose Deepfake Vid
 
 **Project team:** 王清香 and 薛学刚  
 **Course:** Speech Recognition and Synthesis  
-**Last updated:** 21 December 2026
+**Last updated:** 22 December 2026
 
 > Research prototype, not a production deepfake detector. The implementation and source-quality experiments are complete at the reported scale, but the experiments do not establish that the protection consistently improves downstream deepfake detection.
 
@@ -111,7 +111,7 @@ The experimental baseline was committed at `4125aa3` on `main`. The Linux deploy
 | DeepFake V2 | 99.8% | 99.8% |
 | LipFD | Very low mean scores | Very low mean scores |
 
-NPR and V2 values are **mean frame-level fake rates**, not accuracy on genuine/fake videos. NPR missed the forgeries at the threshold; V2 was nearly saturated. LipFD's mean paired score increase was about 2.01 × 10⁻⁶, too small to establish practical improvement. Historical NPR statistical values require reconciliation; LipFD label semantics and preprocessing need further verification. The separate five-pair pilot did not establish improved threshold detection for any of the three detectors.
+NPR and V2 values are **mean frame-level fake rates**, not accuracy on genuine/fake videos. NPR missed the forgeries at the threshold; V2 was nearly saturated. LipFD's mean paired score increase was about 2.01 × 10⁻⁶, too small to establish practical improvement. The NPR paired statistical analysis has been reconciled using the corresponding results CSV and analysis script. LipFD's label semantics and preprocessing still require further verification. The separate five-pair pilot did not establish improved threshold detection for any of the three detectors.
 
 ### Source-quality ablation
 
@@ -219,15 +219,19 @@ Set `TP_WORK_ROOT` to a folder containing the external model assets. On Linux, t
 
 Xception also requires the compatible official FaceForensics++ network source; check the exact path expected by `xception_service.py` in the deployment revision. LipFD needs compatible CLIP weights and preprocessing code in addition to its checkpoint. Follow the paths read by the actual service code; do not substitute arbitrary checkpoints.
 
-### 4. Model weights — submission requirement
+### 4. Model weights
 
-**Cloud-drive download (Baidu Netdisk or equivalent): PENDING — insert the team's actual authorized share URL and extraction code, if required, before submission.**
+The following archive contains the model weights used by the project. Download and extract it before running the corresponding detection services.
+
+- **Archive:** `taintedpixels_model_weights.zip`
+- **Baidu Netdisk:** https://pan.baidu.com/s/1yE68DiwAQuOq0k8w4J0LVQ
+- **Extraction code:** `zmxs`
 
 | Asset | Expected file / source | Approximate size |
 |---|---|---:|
 | NPR | `NPR.pth` from the NPR project | 17 MiB |
-| DeepFake V2 | model directory with config, processor and safetensors | 328 MiB |
-| Xception-c40 | recovered numeric weights `xception_c40_weights.npz` | 79.67 MiB |
+| DeepFake V2 | Model directory with config, processor and safetensors | 328 MiB |
+| Xception-c40 | Recovered numeric weights `xception_c40_weights.npz` | 79.67 MiB |
 | LipFD | `checkpoints/ckpt.pth` plus CLIP dependency | 1.7 GiB + CLIP |
 | MuseTalk | MuseTalk 1.5 official model assets | Follow upstream |
 
@@ -284,10 +288,26 @@ Use the web frontend or the generated API documentation for the precise multipar
 2. Detection baseline: upload a known authentic video and a known manipulated video from an appropriate test set; select a detector and inspect its actual scores.
 3. Paired protection experiment: upload `clip_001_original_musetalk.mp4` and `clip_001_protected_musetalk.mp4` (or another matched pair). Both are known forgeries. Compare scores and rates; do not treat two fake labels as proof of protection.
 4. Research: inspect the saved evidence and limitations.
-
+   
 ## Huawei Cloud deployment
 
-The ECS deployment demonstrated persistent FastAPI startup, protected-video export, authenticated HTTPS and retrieval of research evidence. In the observed setup Uvicorn bound to loopback port 8001 and Nginx listened on 443. Keep backend port 8001 private. Use a dedicated non-root service account and give it read access to models and write access only to required output/cache/temp folders. Use trusted TLS in production; the demo used a self-signed certificate and Basic Authentication. Restrict the security group to intended users and keep credentials outside Git.
+### Public Web Application
+
+The TaintedPixels web application is deployed on Huawei Cloud ECS and can be accessed through the following public IP address:
+
+**Website:** [https://1.94.193.166](https://1.94.193.166)
+
+**Availability notice:** The ECS instance is not kept running continuously. The project team must start the server before the website can be accessed.
+
+**Demo access:** The website is protected by Basic Authentication and requires a demonstration username and password. The login credentials will be provided privately by the project team upon request. Please contact **薛学刚 via DingTalk (钉钉)** to obtain the demo credentials.
+
+**Security notice:** The demonstration website uses HTTPS and Basic Authentication with a self-signed TLS certificate. Before entering credentials, verify the certificate's SHA-256 fingerprint with the project administrator through a trusted communication channel. Do not proceed if the fingerprint does not match.
+
+### Deployment Architecture and Configuration
+
+The ECS deployment demonstrated persistent FastAPI startup, protected-video export, authenticated HTTPS and retrieval of research evidence. In the observed setup, Uvicorn bound to loopback port 8001 and Nginx listened on port 443. Keep backend port 8001 private.
+
+Use a dedicated non-root service account and give it read access to models and write access only to required output/cache/temp folders. Use trusted TLS in production; the demonstration used a self-signed certificate and Basic Authentication. Restrict the security group to intended users and keep credentials outside Git.
 
 Install Nginx, configure TLS and authentication through the deployment files or your administrator, then enable the systemd unit. A typical service unit uses `User=taintedpixels`, `WorkingDirectory=/srv/taintedpixels`, `Environment=TP_WORK_ROOT=/srv/tp-work` and the following start command:
 
@@ -295,9 +315,11 @@ Install Nginx, configure TLS and authentication through the deployment files or 
 ExecStart=/srv/taintedpixels/.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8001
 ```
 
-The observed Nginx configuration used a 1100M aggregate request limit and 600-second proxy read/send timeouts. Do not expose an unauthenticated upload API. Do not publish the actual credentials or sensitive infrastructure configuration.
+The observed Nginx configuration allowed request bodies up to 1100M and used 600-second proxy read/send timeouts. Do not expose an unauthenticated upload API. Do not publish actual credentials or sensitive infrastructure configuration.
 
-### Start and verify an existing installation after ECS power-on
+### Start and Verify an Existing Installation After ECS Power-on
+
+After starting the ECS instance, run:
 
 ```bash
 sudo systemctl start taintedpixels.service nginx
@@ -308,6 +330,8 @@ curl -f http://127.0.0.1:8001/api/experiment-summary
 nvidia-smi
 sudo journalctl -u taintedpixels.service -n 50 --no-pager
 ```
+
+is-active checks whether the services are currently running, while is-enabled checks whether they are configured to start automatically at boot. These commands serve different purposes: a service can be running without being enabled for automatic startup.
 
 Open the assigned HTTPS EIP in your browser using the issued demonstration credentials, after verifying the server certificate. Public access is only available while the ECS is powered on and permitted by network rules.
 
@@ -343,7 +367,7 @@ Use the saved scripts and evidence under `eval/`, `docs/experimental_results/`, 
 | Research HTTP 404 or 500 | Restore the exact CSVs referenced by `main.py`; distinguish `/srv/results` from repository `results/` |
 | Port 8001 already in use | Inspect `ss -lntp`; stop the old manually started app before starting systemd |
 | LipFD missing regex | Install regex into the dedicated LipFD environment, not the main venv |
-| LipFD fails CUDA after restart | Test real CUDA allocation as service user; inspect UVM devices and service logs |
+| LipFD CUDA initialization failure | Test real CUDA allocation as the service user; inspect UVM devices and service logs |
 | SSH proxy connection refused | A local Windows proxy is not automatically an ECS proxy; keep the authorized SSH tunnel active if used |
 
 LipFD post-restart diagnostic:
@@ -356,7 +380,7 @@ lsmod | grep nvidia
 sudo journalctl -u taintedpixels.service -n 80 --no-pager
 ```
 
-Availability alone is not proof that GPU initialization works. A missing NVIDIA UVM module/device may require administrator intervention; retest allocation and the actual web request after correcting it. At the latest logged demonstration, LipFD's standalone run had succeeded before reboot, but its subsequent website requests failed at CUDA initialization. Other detector requests succeeded. Resolution of that post-restart issue is not independently confirmed.
+Availability alone is not proof that GPU initialization works. A missing NVIDIA UVM module/device may require administrator intervention; retest allocation and the actual web request after correcting it. After the ECS restart, CUDA initialization and LipFD web inference were successfully retested. The diagnostic commands above can still be used to investigate similar GPU initialization issues in the future.
 
 ## Limitations and contributions
 
