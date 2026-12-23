@@ -2,7 +2,7 @@
 
 An academic engineering reproduction of **Can Tainted Pixels Expose Deepfake Videos?**, integrating a visibility-budgeted facial-video protection pipeline, controlled MuseTalk generation, forensic model evaluation, and a web research platform.
 
-**Project team:** 王清香 and 薛学刚  
+**Project team:** 王清香-1084 and 薛学刚-1085  
 **Course:** Speech Recognition and Synthesis  
 **Last updated:** 22 December 2026
 
