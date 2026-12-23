@@ -5,12 +5,18 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from app.detection_service import _INFERENCE_LOCK
+from detection_service import _INFERENCE_LOCK
 
 LIPFD_ROOT = Path(str(WORK_ROOT / 'LipFD'))
 
 LIPFD_PYTHON = Path(
-    str(WORK_ROOT / '.venv-lipfd/Scripts/python.exe')
+    str(
+        WORK_ROOT / (
+            '.venv-lipfd/Scripts/python.exe'
+            if os.name == 'nt'
+            else '.venv-lipfd/bin/python'
+        )
+    )
 )
 
 TEMP_ROOT = Path(str(WORK_ROOT / 'temp'))
@@ -34,6 +40,8 @@ def run_lipfd(video_path):
 
     env["TEMP"] = str(TEMP_ROOT)
     env["TMP"] = str(TEMP_ROOT)
+    env["TMPDIR"] = str(TEMP_ROOT)
+    env["MPLBACKEND"] = "Agg"
     env["TORCH_HOME"] = str(WORK_ROOT / 'cache/torch')
     env["HF_HOME"] = str(WORK_ROOT / 'cache/huggingface')
 

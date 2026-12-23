@@ -1,4 +1,4 @@
-from app.lipfd_service import run_lipfd
+from lipfd_service import run_lipfd
 import uuid
 import tempfile
 from pathlib import Path
@@ -8,8 +8,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from fastapi.concurrency import run_in_threadpool
 
-from app.detection_service import run_detection
-from app.protection_service import run_protection, PERSON_A_ROOT
+from detection_service import run_detection
+from protection_service import run_protection, PERSON_A_ROOT
 
 app = FastAPI(
     title="TaintedPixels API",
@@ -328,10 +328,10 @@ async def detect_video(
     frames: int = Form(20),
     batch_size: int = Form(8),
 ):
-    if detector not in ("npr", "deepfake-v2", "lipfd"):
+    if detector not in ("npr", "deepfake-v2", "lipfd", "xception-c40"):
         raise HTTPException(
             status_code=400,
-            detail="Detector must be npr, deepfake-v2 or lipfd",
+            detail="Detector must be npr, deepfake-v2, lipfd or xception-c40",
         )
 
     if frames <= 0 or frames > 200:

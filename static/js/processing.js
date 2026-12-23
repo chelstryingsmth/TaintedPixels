@@ -38,7 +38,7 @@
     } else {
         document.getElementById("pageTitle").textContent = "Video Detection";
         document.getElementById("pageDescription").textContent =
-            "Evaluate a video using NPR, DeepFake V2 or LipFD.";
+            "Evaluate a video using NPR, DeepFake V2, LipFD or Xception-c40.";
         button.textContent = "Run Detection";
     }
     
@@ -50,6 +50,10 @@
     function updateDetectorOptions() {
         const isLipFD = detectorSelect.value === "lipfd";
         framesInput.disabled = isLipFD;
+
+        byId("xceptionNote").classList.toggle(
+            "hidden", detectorSelect.value !== "xception-c40"
+        );
 
         if (isLipFD) {
             lipfdNote.classList.remove("hidden");
@@ -249,6 +253,21 @@ form.addEventListener("submit", async (event) => {
             document.getElementById("comparisonResults")
                 .classList.remove("hidden");
 
+            const coverage = byId("xceptionCoverage");
+            coverage.classList.toggle(
+                "hidden", detector !== "xception-c40"
+            );
+
+            if (detector === "xception-c40") {
+                coverage.textContent =
+                    "Face coverage — Original: " +
+                    originalResult.faces_detected + "/" +
+                    originalResult.frames_available +
+                    "; Comparison: " +
+                    protectedResult.faces_detected + "/" +
+                    protectedResult.frames_available;
+            }
+
             resultBox.textContent = JSON.stringify({
                 original: originalResult,
                 protected: protectedResult
@@ -273,6 +292,14 @@ form.addEventListener("submit", async (event) => {
             const rate = document.createElement("p");
             rate.textContent = "Fake rate: " + (Number(payload.fake_rate) * 100).toFixed(1) + "%";
             details.append(heading, rate);
+            if (detector === "xception-c40") {
+                const coverage = document.createElement("p");
+                coverage.textContent =
+                    "Face coverage: " + payload.faces_detected +
+                    "/" + payload.frames_available;
+                details.append(coverage);
+            }
+
             summary.append(table, details);
             summary.classList.remove("hidden");
 

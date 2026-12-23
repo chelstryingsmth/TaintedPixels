@@ -38,7 +38,7 @@ def run_detection(
     num_frames: int = 20,
     batch_size: int = 8,
 ):
-    if detector not in ("npr", "deepfake-v2"):
+    if detector not in ("npr", "deepfake-v2", "xception-c40"):
         raise ValueError("Unsupported detector")
 
     if num_frames <= 0 or batch_size <= 0:
@@ -49,6 +49,13 @@ def run_detection(
 
     with _INFERENCE_LOCK:
         device = get_device()
+
+        if detector == "xception-c40":
+            from xception_service import run_xception
+
+            return run_xception(
+                video_path, device, num_frames, batch_size
+            )
 
         # Load the requested model only once.
         if detector not in _MODELS:
